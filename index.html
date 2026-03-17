@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CandleQuest 🕯️ Trading Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --sky:#1a1f3a;--sky2:#252b4a;--card:#2d3561;--card2:#323a6e;--border:#3d4780;
+  --green:#2ecc71;--green2:#27ae60;--red:#e74c3c;--red2:#c0392b;
+  --yellow:#f1c40f;--yellow2:#f39c12;--blue:#3498db;--blue2:#2980b9;
+  --purple:#9b59b6;--orange:#e67e22;--teal:#1abc9c;--white:#ecf0f1;--muted:#7f8cc8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100vh;overflow-x:hidden;}
+body{
+  background:linear-gradient(160deg,#141829 0%,#1e2545 50%,#151c35 100%);
+  font-family:'Nunito',sans-serif;color:var(--white);min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:radial-gradient(circle at 20% 20%, rgba(52,152,219,0.06) 0%,transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(155,89,182,0.06) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+.app{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:16px 14px 70px;}
+
+/* HEADER */
+.header{text-align:center;padding:22px 0 14px;}
+.logo{
+  font-family:'Fredoka One',cursive;font-size:2.8rem;
+  background:linear-gradient(135deg,#ffd700 0%,#ff8c42 50%,#ff6b9d 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 3px 12px rgba(255,180,0,0.35));
+  animation:logoBob 3s ease-in-out infinite;
+}
+@keyframes logoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:14px;}
+.mascot{font-size:2.6rem;display:inline-block;animation:mascotWiggle 2.5s ease-in-out infinite;}
+.mascot2{animation-delay:-1.2s;}
+@keyframes mascotWiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.logo-sub{font-size:0.75rem;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+
+/* SCOREBAR */
+.scorebar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  background:rgba(45,53,97,0.8);border:2px solid var(--border);
+  border-radius:20px;padding:10px 16px;margin:14px 0;
+  backdrop-filter:blur(8px);
+}
+.score-chip{
+  display:flex;align-items:center;gap:7px;
+  background:var(--card2);border-radius:14px;padding:7px 14px;
+}
+.sc-icon{font-size:1.15rem;}
+.sc-val{font-family:'Fredoka One',cursive;font-size:1.05rem;line-height:1;}
+.sc-lbl{font-size:0.58rem;font-weight:800;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.prog-wrap{flex:1;min-width:80px;background:rgba(255,255,255,0.06);border-radius:20px;height:9px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#ffd700,#ff8c42);transition:width 0.5s ease;}
+
+/* MODE SCREEN */
+#modeScreen{animation:fadeUp 0.4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.section-title{
+  font-family:'Fredoka One',cursive;font-size:1.25rem;color:var(--yellow);
+  text-align:center;margin:20px 0 12px;
+}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px;}
+.mode-card{
+  background:var(--card);border:2px solid var(--border);border-radius:22px;
+  padding:22px 16px;cursor:pointer;transition:all 0.22s;text-align:center;
+  position:relative;overflow:hidden;
+}
+.mode-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  background:linear-gradient(135deg,rgba(255,215,0,0.07),transparent);
+  transition:opacity 0.2s;border-radius:22px;
+}
+.mode-card:hover{transform:translateY(-4px);border-color:var(--yellow);box-shadow:0 8px 28px rgba(255,215,0,0.15);}
+.mode-card:hover::before{opacity:1;}
+.mode-card.selected{border-color:var(--yellow);background:rgba(255,215,0,0.05);box-shadow:0 0 0 3px rgba(255,215,0,0.18);}
+.mc-icon{font-size:2.4rem;display:block;margin-bottom:8px;}
+.mc-title{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--white);margin-bottom:5px;}
+.mc-desc{font-size:0.7rem;color:var(--muted);font-weight:700;line-height:1.4;}
+
+.instr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.instr-card{
+  background:var(--card);border:2px solid var(--border);border-radius:16px;
+  padding:14px 10px;cursor:pointer;transition:all 0.2s;text-align:center;
+}
+.instr-card:hover{border-color:var(--teal);transform:translateY(-3px);box-shadow:0 6px 20px rgba(26,188,156,0.15);}
+.instr-card.selected{border-color:var(--teal);background:rgba(26,188,156,0.08);box-shadow:0 0 0 3px rgba(26,188,156,0.18);}
+.ic-icon{font-size:1.7rem;display:block;margin-bottom:6px;}
+.ic-title{font-family:'Fredoka One',cursive;font-size:0.85rem;color:var(--white);}
+
+.big-btn{
+  width:100%;padding:18px 24px;margin-top:16px;
+  font-family:'Fredoka One',cursive;font-size:1.4rem;letter-spacing:2px;
+  background:linear-gradient(135deg,#ffd700,#ff8c42);
+  color:#1a1f3a;border:none;border-radius:20px;cursor:pointer;transition:all 0.2s;
+  box-shadow:0 6px 24px rgba(255,155,0,0.35);position:relative;overflow:hidden;
+}
+.big-btn:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(255,155,0,0.45);}
+.big-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.big-btn-inner{display:flex;align-items:center;justify-content:center;gap:10px;}
+
+/* GAME SCREEN */
+#gameScreen{display:none;animation:fadeUp 0.4s ease;}
+
+/* CHALLENGE CARD */
+.challenge-card{
+  background:var(--card);border:2px solid var(--border);border-radius:24px;
+  overflow:hidden;margin-bottom:12px;
+  animation:cardIn 0.38s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes cardIn{from{opacity:0;transform:scale(0.9) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.challenge-top{
+  background:linear-gradient(135deg,var(--card2),var(--card));
+  padding:13px 18px;border-bottom:2px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.cat-pill{font-family:'Fredoka One',cursive;font-size:0.8rem;padding:5px 14px;border-radius:20px;display:flex;align-items:center;gap:5px;}
+.cat-candlestick{background:rgba(255,180,50,0.18);color:#ffd700;border:1px solid rgba(255,180,50,0.35);}
+.cat-structure{background:rgba(26,188,156,0.18);color:#55efc4;border:1px solid rgba(26,188,156,0.35);}
+.cat-terminology{background:rgba(52,152,219,0.18);color:#74b9ff;border:1px solid rgba(52,152,219,0.35);}
+.cat-risk{background:rgba(231,76,60,0.18);color:#ff7675;border:1px solid rgba(231,76,60,0.35);}
+.cat-psychology{background:rgba(230,126,34,0.18);color:#fdcb6e;border:1px solid rgba(230,126,34,0.35);}
+.cat-entry{background:rgba(46,204,113,0.18);color:#00b894;border:1px solid rgba(46,204,113,0.35);}
+.cat-pattern{background:rgba(155,89,182,0.18);color:#d7a9f5;border:1px solid rgba(155,89,182,0.35);}
+.cat-mtf{background:rgba(52,152,219,0.18);color:#a29bfe;border:1px solid rgba(155,89,182,0.35);}
+.diff-pill{font-size:0.62rem;font-weight:800;letter-spacing:2px;padding:4px 12px;border-radius:20px;text-transform:uppercase;}
+.diff-easy{background:rgba(46,204,113,0.12);color:var(--green);border:1px solid rgba(46,204,113,0.25);}
+.diff-medium{background:rgba(241,196,15,0.12);color:var(--yellow);border:1px solid rgba(241,196,15,0.25);}
+.diff-hard{background:rgba(231,76,60,0.12);color:var(--red);border:1px solid rgba(231,76,60,0.25);}
+
+.challenge-body{padding:20px;}
+.q-text{font-size:1.08rem;font-weight:800;line-height:1.65;color:var(--white);margin-bottom:14px;}
+.q-context{
+  font-size:0.78rem;font-weight:700;color:var(--muted);
+  background:rgba(255,255,255,0.04);border-left:3px solid var(--yellow);
+  padding:10px 14px;border-radius:0 12px 12px 0;margin-bottom:14px;line-height:1.6;
+}
+
+/* CANDLE CHART STAGE */
+.candle-stage{
+  background:#0d1424;border:2px solid var(--border);border-radius:18px;
+  padding:14px;margin-bottom:16px;position:relative;overflow:hidden;
+}
+.candle-stage::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;
+}
+.candle-chart-label{
+  font-size:0.6rem;font-weight:800;letter-spacing:3px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+canvas{display:block;width:100%;max-width:100%;}
+
+/* CHOICES */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.choice-btn{
+  background:var(--card2);border:2px solid var(--border);border-radius:16px;
+  padding:14px 14px;cursor:pointer;transition:all 0.18s;
+  text-align:left;display:flex;align-items:flex-start;gap:10px;
+  font-family:'Nunito',sans-serif;font-size:0.83rem;font-weight:700;color:var(--white);
+  line-height:1.4;
+}
+.choice-btn:hover:not([disabled]){border-color:var(--blue);background:rgba(52,152,219,0.1);transform:translateX(3px);}
+.choice-letter{
+  width:28px;height:28px;border-radius:9px;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:0.9rem;
+  background:rgba(255,255,255,0.07);transition:background 0.2s;
+}
+.choice-btn.correct{border-color:var(--green)!important;background:rgba(46,204,113,0.12)!important;animation:correctPop 0.4s ease;}
+@keyframes correctPop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.choice-btn.correct .choice-letter{background:var(--green);color:#fff;}
+.choice-btn.wrong{border-color:var(--red)!important;background:rgba(231,76,60,0.1)!important;opacity:0.65;}
+.choice-btn.wrong .choice-letter{background:var(--red);color:#fff;}
+.choice-btn[disabled]{cursor:not-allowed;}
+
+/* FEEDBACK */
+.feedback-panel{
+  border-radius:18px;padding:16px 18px;margin-bottom:12px;display:none;
+  animation:feedIn 0.32s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes feedIn{from{opacity:0;transform:translateY(10px) scale(0.95)}to{opacity:1;transform:none}}
+.feedback-panel.correct{background:rgba(46,204,113,0.09);border:2px solid rgba(46,204,113,0.35);}
+.feedback-panel.wrong{background:rgba(231,76,60,0.09);border:2px solid rgba(231,76,60,0.3);}
+.fb-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fb-emoji{font-size:1.9rem;}
+.fb-verdict{font-family:'Fredoka One',cursive;font-size:1.1rem;}
+.feedback-panel.correct .fb-verdict{color:var(--green);}
+.feedback-panel.wrong .fb-verdict{color:var(--red);}
+.fb-explain{font-size:0.82rem;font-weight:600;line-height:1.65;color:var(--white);}
+.fb-rule{
+  margin-top:10px;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,0.08);
+  font-size:0.76rem;font-weight:800;color:var(--yellow);line-height:1.5;
+}
+
+/* PERF PANEL */
+.perf-panel{
+  background:var(--card);border:2px solid var(--yellow);border-radius:22px;
+  padding:18px;margin-bottom:12px;display:none;animation:feedIn 0.4s ease;
+}
+.perf-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.perf-title{font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--yellow);}
+.perf-readiness{
+  font-family:'Fredoka One',cursive;font-size:1.6rem;
+  background:linear-gradient(135deg,var(--yellow),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.skill-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.skill-name{font-size:0.65rem;font-weight:800;letter-spacing:1px;color:var(--muted);width:148px;flex-shrink:0;text-transform:uppercase;}
+.skill-track{flex:1;height:8px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;}
+.skill-fill{height:100%;border-radius:10px;transition:width 0.9s cubic-bezier(0.34,1.56,0.64,1);}
+.skill-val{font-family:'Fredoka One',cursive;font-size:0.8rem;width:36px;text-align:right;flex-shrink:0;}
+.ws-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.ws-chip{font-size:0.6rem;font-weight:800;padding:3px 10px;border-radius:10px;letter-spacing:1px;text-transform:uppercase;}
+.ws-weak{background:rgba(231,76,60,0.12);color:var(--red);border:1px solid rgba(231,76,60,0.25);}
+.ws-strong{background:rgba(46,204,113,0.1);color:var(--green);border:1px solid rgba(46,204,113,0.25);}
+
+/* NEXT BTN */
+.next-btn{
+  width:100%;padding:16px;margin-top:2px;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;
+  background:linear-gradient(135deg,#3498db,#9b59b6);
+  color:#fff;border:none;border-radius:18px;cursor:pointer;transition:all 0.2s;display:none;
+  box-shadow:0 4px 20px rgba(52,152,219,0.28);
+}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(52,152,219,0.38);}
+
+/* CONFETTI */
+.confetti-piece{position:fixed;top:-12px;pointer-events:none;z-index:999;animation:confettiFall linear forwards;font-size:1.3rem;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+/* XP */
+.xp-popup{position:fixed;pointer-events:none;z-index:998;font-family:'Fredoka One',cursive;font-size:1.5rem;color:#ffd700;animation:xpFloat 1.1s ease forwards;text-shadow:0 2px 8px rgba(0,0,0,0.5);}
+@keyframes xpFloat{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-65px) scale(1.3);}}
+
+@media(max-width:540px){
+  .mode-grid{grid-template-columns:1fr;}
+  .instr-grid{grid-template-columns:repeat(2,1fr);}
+  .choices{grid-template-columns:1fr;}
+  .scorebar{justify-content:center;}
+  .logo{font-size:2.2rem;}
+  .mascot{font-size:2rem;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-row">
+    <span class="mascot">🕯️</span>
+    <div>
+      <div class="logo">CandleQuest</div>
+      <div class="logo-sub">Trading Trainer — Level Up Your Chart IQ</div>
+    </div>
+    <span class="mascot mascot2">📈</span>
+  </div>
+</div>
+
+<!-- SCOREBAR -->
+<div class="scorebar" id="scorebar" style="display:none">
+  <div class="score-chip">
+    <span class="sc-icon">⭐</span>
+    <div><div class="sc-val" id="scoreDisplay">0</div><div class="sc-lbl">Score</div></div>
+  </div>
+  <div class="score-chip">
+    <span class="sc-icon">🎯</span>
+    <div><div class="sc-val" id="accDisplay">—</div><div class="sc-lbl">Accuracy</div></div>
+  </div>
+  <div class="score-chip">
+    <span class="sc-icon" id="streakIcon">⚡</span>
+    <div><div class="sc-val" id="streakDisplay">0</div><div class="sc-lbl">Streak</div></div>
+  </div>
+  <div style="flex:1;min-width:90px;">
+    <div style="font-size:0.58rem;font-weight:800;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">ROUND <span id="roundDisplay">1</span></div>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:5%"></div></div>
+  </div>
+</div>
+
+<!-- MODE SCREEN -->
+<div id="modeScreen">
+  <div class="section-title">🎮 Pick Your Training Mode</div>
+  <div class="mode-grid">
+    <div class="mode-card" onclick="selectMode('full')" data-m="full">
+      <span class="mc-icon">⚡</span>
+      <div class="mc-title">Full Mode</div>
+      <div class="mc-desc">Everything mixed — candles, patterns, structure, risk, psychology</div>
+    </div>
+    <div class="mode-card" onclick="selectMode('candlestick')" data-m="candlestick">
+      <span class="mc-icon">🕯️</span>
+      <div class="mc-title">Candle Focus</div>
+      <div class="mc-desc">Master every candlestick pattern with real visual charts</div>
+    </div>
+    <div class="mode-card" onclick="selectMode('structure')" data-m="structure">
+      <span class="mc-icon">📊</span>
+      <div class="mc-title">Market Structure</div>
+      <div class="mc-desc">Trends, BOS, HH/HL/LH/LL, breakouts, patterns</div>
+    </div>
+    <div class="mode-card" onclick="selectMode('risk')" data-m="risk">
+      <span class="mc-icon">🛡️</span>
+      <div class="mc-title">Risk + Psychology</div>
+      <div class="mc-desc">Position sizing, stop logic, no revenge trading</div>
+    </div>
+  </div>
+
+  <div class="section-title">🛠 Choose Your Instrument</div>
+  <div class="instr-grid">
+    <div class="instr-card" onclick="selectInstr('MNQ')" data-i="MNQ"><span class="ic-icon">⚡</span><div class="ic-title">MNQ</div></div>
+    <div class="instr-card" onclick="selectInstr('NQ')" data-i="NQ"><span class="ic-icon">🖥️</span><div class="ic-title">NQ</div></div>
+    <div class="instr-card" onclick="selectInstr('Options')" data-i="Options"><span class="ic-icon">📜</span><div class="ic-title">Options</div></div>
+    <div class="instr-card" onclick="selectInstr('Both')" data-i="Both"><span class="ic-icon">🔀</span><div class="ic-title">Futures + Options</div></div>
+    <div class="instr-card" onclick="selectInstr('Scalping')" data-i="Scalping"><span class="ic-icon">🏎️</span><div class="ic-title">Scalping</div></div>
+    <div class="instr-card" onclick="selectInstr('Day Trading')" data-i="Day Trading"><span class="ic-icon">☀️</span><div class="ic-title">Day Trading</div></div>
+  </div>
+
+  <button class="big-btn" id="startBtn" disabled onclick="startGame()">
+    <div class="big-btn-inner"><span>🚀</span><span>LET'S TRADE!</span><span>🎯</span></div>
+  </button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen">
+  <div class="challenge-card" id="challengeCard">
+    <div class="challenge-top">
+      <span class="cat-pill cat-candlestick" id="catPill">🕯️ Candlestick</span>
+      <span class="diff-pill diff-easy" id="diffPill">EASY</span>
+    </div>
+    <div class="challenge-body">
+      <div class="q-text" id="qText"></div>
+      <div class="q-context" id="qContext" style="display:none"></div>
+      <div class="candle-stage" id="candleStage" style="display:none">
+        <div class="candle-chart-label"><span>📊</span> LIVE CHART — What do you see?</div>
+        <canvas id="candleCanvas" height="180"></canvas>
+      </div>
+      <div class="choices" id="choicesGrid"></div>
+    </div>
+  </div>
+
+  <div class="feedback-panel" id="feedbackPanel">
+    <div class="fb-top">
+      <span class="fb-emoji" id="fbEmoji">🎉</span>
+      <span class="fb-verdict" id="fbVerdict"></span>
+    </div>
+    <div class="fb-explain" id="fbExplain"></div>
+    <div class="fb-rule" id="fbRule"></div>
+  </div>
+
+  <div class="perf-panel" id="perfPanel">
+    <div class="perf-header">
+      <span class="perf-title">📊 Performance Check!</span>
+      <span class="perf-readiness" id="perfReadiness">—</span>
+    </div>
+    <div id="skillBars"></div>
+    <div class="ws-row" id="wsRow"></div>
+  </div>
+
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Challenge ➡️</button>
+</div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CANDLE PATTERN DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+const CP = {
+  bullishEngulfing:{
+    label:'Bullish Engulfing',context:'After a downtrend',
+    candles:[
+      {o:170,h:173,l:155,c:158,b:false},{o:166,h:172,l:148,c:151,b:false},
+      {o:160,h:163,l:142,c:145,b:false},{o:148,h:152,l:138,c:141,b:false},
+      {o:138,h:140,l:130,c:133,b:false},{o:131,h:134,l:122,c:125,b:false},
+      {o:122,h:124,l:115,c:118,b:false},{o:116,h:119,l:109,c:112,b:false},
+      {o:110,h:113,l:105,c:107,b:false},
+      {o:104,h:118,l:102,c:116,b:true},
+    ]
+  },
+  bearishEngulfing:{
+    label:'Bearish Engulfing',context:'At a resistance level',
+    candles:[
+      {o:100,h:103,l:96,c:101,b:true},{o:102,h:108,l:100,c:106,b:true},
+      {o:107,h:113,l:105,c:111,b:true},{o:112,h:118,l:110,c:116,b:true},
+      {o:117,h:122,l:115,c:120,b:true},{o:121,h:126,l:119,c:124,b:true},
+      {o:125,h:130,l:123,c:128,b:true},{o:129,h:134,l:127,c:132,b:true},
+      {o:133,h:137,l:130,c:135,b:true},
+      {o:138,h:141,l:122,c:124,b:false},
+    ]
+  },
+  hammer:{
+    label:'Hammer',context:'After a downtrend — rejection of lows',
+    candles:[
+      {o:160,h:162,l:152,c:155,b:false},{o:154,h:156,l:146,c:149,b:false},
+      {o:148,h:150,l:140,c:143,b:false},{o:142,h:145,l:136,c:139,b:false},
+      {o:138,h:140,l:130,c:133,b:false},{o:132,h:135,l:126,c:129,b:false},
+      {o:127,h:129,l:120,c:123,b:false},
+      {o:120,h:124,l:108,c:122,b:true},
+    ]
+  },
+  shootingStar:{
+    label:'Shooting Star',context:'After an uptrend — rejection of highs',
+    candles:[
+      {o:100,h:103,l:97,c:102,b:true},{o:103,h:108,l:101,c:107,b:true},
+      {o:108,h:114,l:106,c:113,b:true},{o:114,h:120,l:112,c:119,b:true},
+      {o:120,h:127,l:118,c:126,b:true},{o:127,h:133,l:125,c:132,b:true},
+      {o:133,h:140,l:131,c:139,b:true},
+      {o:140,h:158,l:138,c:141,b:false},
+    ]
+  },
+  doji:{
+    label:'Doji',context:'Indecision — neither side won',
+    candles:[
+      {o:100,h:104,l:97,c:102,b:true},{o:103,h:109,l:101,c:108,b:true},
+      {o:109,h:115,l:107,c:114,b:true},{o:115,h:121,l:113,c:120,b:true},
+      {o:121,h:127,l:119,c:126,b:true},{o:127,h:133,l:125,c:132,b:true},
+      {o:133,h:139,l:131,c:138,b:true},
+      {o:139,h:145,l:133,c:140,b:true},
+    ]
+  },
+  bullFlag:{
+    label:'Bull Flag',context:'Strong impulse up → tight consolidation',
+    candles:[
+      {o:100,h:103,l:98,c:102,b:true},{o:103,h:110,l:102,c:109,b:true},
+      {o:110,h:119,l:109,c:118,b:true},{o:119,h:129,l:118,c:128,b:true},
+      {o:129,h:138,l:128,c:137,b:true},
+      {o:136,h:138,l:131,c:132,b:false},{o:132,h:134,l:128,c:129,b:false},
+      {o:129,h:131,l:126,c:128,b:false},{o:128,h:130,l:126,c:129,b:true},
+      {o:130,h:139,l:129,c:138,b:true},
+    ]
+  },
+  bearFlag:{
+    label:'Bear Flag',context:'Strong impulse down → small bounce → continuation',
+    candles:[
+      {o:140,h:142,l:134,c:135,b:false},{o:134,h:135,l:125,c:126,b:false},
+      {o:125,h:126,l:115,c:116,b:false},{o:115,h:116,l:105,c:106,b:false},
+      {o:105,h:106,l:96,c:97,b:false},
+      {o:98,h:103,l:96,c:102,b:true},{o:103,h:107,l:101,c:106,b:true},
+      {o:106,h:109,l:104,c:107,b:true},
+      {o:106,h:107,l:97,c:98,b:false},{o:97,h:98,l:87,c:88,b:false},
+    ]
+  },
+  doubleTop:{
+    label:'Double Top',context:'Two failed attempts at the same resistance level',
+    candles:[
+      {o:100,h:103,l:98,c:102,b:true},{o:103,h:110,l:102,c:109,b:true},
+      {o:110,h:120,l:109,c:119,b:true},{o:118,h:122,l:111,c:112,b:false},
+      {o:111,h:114,l:106,c:108,b:false},{o:108,h:115,l:107,c:114,b:true},
+      {o:115,h:123,l:114,c:122,b:true},{o:121,h:123,l:113,c:114,b:false},
+      {o:113,h:115,l:104,c:105,b:false},{o:104,h:106,l:95,c:96,b:false},
+    ]
+  },
+  doubleBottom:{
+    label:'Double Bottom',context:'Two failed attempts at the same support level',
+    candles:[
+      {o:130,h:132,l:122,c:123,b:false},{o:122,h:124,l:112,c:113,b:false},
+      {o:112,h:115,l:104,c:106,b:false},{o:107,h:115,l:106,c:114,b:true},
+      {o:115,h:122,l:114,c:120,b:true},{o:119,h:121,l:111,c:112,b:false},
+      {o:111,h:114,l:103,c:105,b:false},{o:106,h:116,l:105,c:115,b:true},
+      {o:116,h:126,l:115,c:125,b:true},{o:126,h:136,l:125,c:135,b:true},
+    ]
+  },
+  haEngulfing:{
+    label:'Heikin Ashi Bullish',context:'Heikin Ashi smoothed candles — trend shift signal',
+    heikin:true,
+    candles:[
+      {o:150,h:154,l:144,c:146,b:false},{o:145,h:148,l:139,c:141,b:false},
+      {o:140,h:143,l:135,c:137,b:false},{o:136,h:139,l:131,c:133,b:false},
+      {o:132,h:135,l:128,c:130,b:false},{o:129,h:132,l:126,c:128,b:false},
+      {o:127,h:134,l:126,c:133,b:true},{o:134,h:140,l:133,c:139,b:true},
+      {o:140,h:147,l:139,c:146,b:true},{o:147,h:153,l:146,c:152,b:true},
+    ]
+  },
+};
+
+// ═══════════════════════════════════════════════════════════
+//  CANVAS RENDERING
+// ═══════════════════════════════════════════════════════════
+function drawChart(canvasId, patternKey){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const pattern = CP[patternKey];
+  if(!pattern){return;}
+
+  const W = canvas.offsetWidth || 460;
+  canvas.width = W;
+  const H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const candles = pattern.candles;
+  let minP=Infinity, maxP=-Infinity;
+  candles.forEach(c=>{minP=Math.min(minP,c.l);maxP=Math.max(maxP,c.h);});
+  const pad=(maxP-minP)*0.18;
+  minP-=pad; maxP+=pad;
+  const range=maxP-minP;
+
+  const ml=12,mr=12,mt=16,mb=24;
+  const cw=W-ml-mr;
+  const ch=H-mt-mb;
+  const n=candles.length;
+  const slot=cw/n;
+  const bw=Math.max(slot*0.55,4);
+
+  const toY=p=>mt+ch*(1-(p-minP)/range);
+
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)';
+  ctx.lineWidth=1;
+  for(let i=1;i<4;i++){
+    const y=mt+ch*(i/4);
+    ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(W-mr,y);ctx.stroke();
+  }
+
+  // price line
+  const priceLineY=toY((maxP+minP)/2);
+  ctx.strokeStyle='rgba(255,255,255,0.05)';
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(ml,priceLineY);ctx.lineTo(W-mr,priceLineY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // candles
+  candles.forEach((c,i)=>{
+    const cx=ml+slot*i+slot/2;
+    const bodyTop=toY(Math.max(c.o,c.c));
+    const bodyBot=toY(Math.min(c.o,c.c));
+    const bodyH=Math.max(bodyBot-bodyTop,2);
+    const wickTop=toY(c.h);
+    const wickBot=toY(c.l);
+    const color=c.b?'#2ecc71':'#e74c3c';
+    const colorD=c.b?'#27ae60':'#c0392b';
+
+    // wick
+    ctx.strokeStyle=c.b?'rgba(46,204,113,0.8)':'rgba(231,76,60,0.8)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(cx,wickTop);ctx.lineTo(cx,wickBot);ctx.stroke();
+
+    // body gradient
+    const grd=ctx.createLinearGradient(cx-bw/2,bodyTop,cx+bw/2,bodyBot);
+    grd.addColorStop(0,color);
+    grd.addColorStop(1,colorD);
+    ctx.fillStyle=grd;
+    ctx.strokeStyle=colorD;
+    ctx.lineWidth=0.8;
+
+    if(pattern.heikin){
+      // rounder HA candles
+      const r=3;
+      ctx.beginPath();
+      ctx.roundRect(cx-bw/2,bodyTop,bw,bodyH,r);
+      ctx.fill();ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(cx-bw/2,bodyTop,bw,bodyH,2);
+      ctx.fill();ctx.stroke();
+    }
+  });
+
+  // label at bottom
+  ctx.fillStyle='rgba(127,140,200,0.7)';
+  ctx.font=`bold ${Math.max(9,W*0.018)}px Nunito,sans-serif`;
+  ctx.textAlign='left';
+  if(pattern.context) ctx.fillText(pattern.context.toUpperCase(),ml+2,H-6);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  QUESTION BANK — FULLY SELF-CONTAINED
+// ═══════════════════════════════════════════════════════════
+const QB = [
+  // ── CANDLESTICK ──────────────────────────────────────────
+  {id:'c01',cat:'candlestick',diff:'easy',candle:'bullishEngulfing',
+   q:'👀 What candlestick pattern is shown in this chart?',
+   choices:['Bullish Engulfing','Hammer','Doji','Shooting Star'],correct:0,
+   explain:'The large green candle completely covers the prior red candle\'s body. Buyers overwhelmed sellers. This is a classic reversal signal.',
+   rule:'🕯️ Rule: Big green body eating the previous red body = Bullish Engulfing. Works best AT a support level.',
+   skills:{patternRecognition:1,traderLanguage:0.5}},
+
+  {id:'c02',cat:'candlestick',diff:'easy',candle:'bearishEngulfing',
+   q:'👀 What candlestick pattern is shown here?',
+   choices:['Bullish Engulfing','Shooting Star','Bearish Engulfing','Doji'],correct:2,
+   explain:'A large red candle fully covers the prior green candle. Sellers took over completely. Bearish reversal signal — best at resistance.',
+   rule:'🕯️ Rule: Big red body eating the previous green = Bearish Engulfing. Look for this at resistance after a rally.',
+   skills:{patternRecognition:1,traderLanguage:0.5}},
+
+  {id:'c03',cat:'candlestick',diff:'easy',candle:'hammer',
+   q:'🔨 What pattern is this? Notice the long lower wick.',
+   choices:['Doji','Shooting Star','Hammer','Bearish Engulfing'],correct:2,
+   explain:'Long bottom wick, tiny body at the top. Price tried to go much lower but got rejected hard. Bulls stepped in and pushed it back up.',
+   rule:'🔨 Rule: Long bottom wick = Hammer. Means: bears tried to push down, bulls said NOPE. Best after a downtrend.',
+   skills:{patternRecognition:1}},
+
+  {id:'c04',cat:'candlestick',diff:'easy',candle:'shootingStar',
+   q:'🌠 Look at that wick! What candle pattern is this?',
+   choices:['Hammer','Doji','Bullish Engulfing','Shooting Star'],correct:3,
+   explain:'Long upper wick, tiny body at the bottom. Price shot up but got slapped back down hard. Bears rejected the rally.',
+   rule:'🌠 Rule: Long top wick at highs = Shooting Star. Means: bulls tried to push up, bears said NOPE. Best after an uptrend.',
+   skills:{patternRecognition:1}},
+
+  {id:'c05',cat:'candlestick',diff:'easy',candle:'doji',
+   q:'➕ Open and close are nearly the same. What is this pattern?',
+   choices:['Hammer','Bullish Engulfing','Doji','Spinning Top'],correct:2,
+   explain:'A Doji has almost no body — open and close are the same (or nearly). Bulls and bears fought to a draw. Pure indecision.',
+   rule:'➕ Rule: No body = Doji = INDECISION. By itself it means nothing. The candle AFTER the doji tells the story.',
+   skills:{patternRecognition:1}},
+
+  {id:'c06',cat:'candlestick',diff:'medium',candle:'bullishEngulfing',
+   q:'This Bullish Engulfing forms after a downtrend at a key support level. What is the best play?',
+   choices:['Short immediately — downtrend continues','Buy calls / go long — reversal signal confirmed at support','Wait 10 more candles to decide','Ignore candles — they don\'t work'],correct:1,
+   explain:'Pattern + Location = Edge. Bullish Engulfing at a support level after a downtrend is one of the highest-probability reversal setups in trading.',
+   rule:'📍 Rule: WHERE the candle forms matters as much as WHAT it is. Engulfing at support = strong. Engulfing in the middle of nowhere = weak.',
+   skills:{patternRecognition:1.5,entryQuality:1,marketStructure:0.5}},
+
+  {id:'c07',cat:'candlestick',diff:'medium',candle:'shootingStar',
+   q:'Shooting Star forms at the top of an uptrend near a key resistance zone. What does a disciplined trader think?',
+   choices:['Continue long — just a pullback candle','Strong bearish reversal — consider short/puts','Price is going to consolidate here','Add more longs — the wick means buyers are strong'],correct:1,
+   explain:'Shooting Star at resistance after an uptrend = textbook bearish reversal. Price tried to push higher, got rejected violently.',
+   rule:'🎯 Rule: The WICK tells you WHO LOST. Long top wick at resistance = bulls lost the battle. Bears win.',
+   skills:{patternRecognition:1,entryQuality:1}},
+
+  {id:'c08',cat:'candlestick',diff:'medium',candle:'haEngulfing',
+   q:'These are Heikin Ashi (HA) candles. What does the shift from red to green signal?',
+   choices:['Random noise — HA candles don\'t work','A possible trend reversal — bears losing momentum, bulls taking over','Confirmed short entry','The market is in consolidation'],correct:1,
+   explain:'Heikin Ashi candles smooth out price action. When HA shifts from red to green (especially with increasing body size), it signals a potential trend reversal or momentum shift.',
+   rule:'📊 Rule: HA red→green shift = momentum changing to bullish. Bigger green HA bodies = stronger the new trend.',
+   skills:{patternRecognition:1.5,marketStructure:0.5}},
+
+  {id:'c09',cat:'candlestick',diff:'hard',candle:'doji',
+   q:'A Doji forms at a WEEKLY resistance level after a 3-month uptrend on the daily chart. What is the correct interpretation?',
+   choices:['Strong bullish signal — buy aggressively','Indecision at major resistance — possible exhaustion, wait for next candle to confirm','Short immediately with full size','The weekly doji is meaningless — trade the 5M chart'],correct:1,
+   explain:'Context makes the Doji powerful. At weekly resistance after a big rally = the trend may be running out of gas. The Doji is a WARNING — wait for the NEXT candle to confirm the direction.',
+   rule:'⚠️ Rule: Doji at key weekly resistance = PAUSE before acting. The follow-through candle decides the move. Patience is the edge.',
+   skills:{patternRecognition:2,marketStructure:1}},
+
+  {id:'c10',cat:'candlestick',diff:'hard',candle:'bearishEngulfing',
+   q:'Bearish Engulfing on the 5M chart. But the 1H chart is in a strong uptrend with HH/HL structure intact. What do you do?',
+   choices:['Short immediately — the engulfing is textbook','Skip the short — it conflicts with the 1H uptrend','Go long ignoring the engulfing','Wait for a triple bottom to form'],correct:1,
+   explain:'A 5M bearish candle inside a 1H uptrend is a PULLBACK signal, not a reversal. Higher timeframe always wins. Don\'t fight the bigger trend with a small TF candle.',
+   rule:'⏱️ Rule: Higher timeframe gives direction. Lower timeframe gives entry. A 5M bearish candle in a 1H bull trend = pullback, not reversal.',
+   skills:{marketStructure:1.5,patternRecognition:0.5,entryQuality:1}},
+
+  // ── CHART PATTERNS ──────────────────────────────────────
+  {id:'p01',cat:'pattern',diff:'easy',candle:'bullFlag',
+   q:'📈 What chart pattern is shown here?',
+   choices:['Head and Shoulders','Double Top','Bull Flag','Descending Triangle'],correct:2,
+   explain:'A Bull Flag shows a strong impulsive move UP (the flagpole), followed by a tight downward consolidation (the flag). The flag is a pause before continuation.',
+   rule:'🚩 Rule: Bull flag = Impulse UP → tight pullback → continuation UP. Volume drops in the flag, expands on the breakout.',
+   skills:{patternRecognition:1.5,marketStructure:0.5}},
+
+  {id:'p02',cat:'pattern',diff:'easy',candle:'bearFlag',
+   q:'📉 What chart pattern is shown here?',
+   choices:['Bull Flag','Double Bottom','Bear Flag','Inverse Head and Shoulders'],correct:2,
+   explain:'A Bear Flag shows a sharp DROP (the pole), followed by a small upward bounce (the flag). It\'s a continuation pattern — the trend is still DOWN.',
+   rule:'🐻 Rule: Bear flag = Impulse DOWN → small bounce → continuation DOWN. Trade the breakdown, NOT the bounce.',
+   skills:{patternRecognition:1.5}},
+
+  {id:'p03',cat:'pattern',diff:'medium',candle:'doubleTop',
+   q:'🔝 What pattern is this and what does it signal?',
+   choices:['Double Bottom — bullish reversal likely','Bull Flag — continuation upward','Double Top — price likely to reverse down','Head and Shoulders — complex reversal'],correct:2,
+   explain:'Double Top = price hit the SAME resistance level TWICE and failed BOTH times. Sellers are very strong at that level. A break below the neckline confirms the bearish reversal.',
+   rule:'🔝 Rule: Two failed attempts at the same high = Double Top = sellers winning. Neckline break is the entry signal.',
+   skills:{patternRecognition:2,marketStructure:0.5}},
+
+  {id:'p04',cat:'pattern',diff:'medium',candle:'doubleBottom',
+   q:'🔔 Two bounces off the same low. What pattern is this?',
+   choices:['Double Top — bearish reversal','Head and Shoulders — more downside','Double Bottom — bullish reversal signal','Bear Flag — continuation'],correct:2,
+   explain:'Double Bottom = price bounced off the SAME support level TWICE. Buyers defended that level hard. A break above the "neckline" confirms the bullish reversal.',
+   rule:'🔔 Rule: Two bounces at the same low = Double Bottom = buyers winning. Break of neckline = confirmation to go long.',
+   skills:{patternRecognition:2,entryQuality:0.5}},
+
+  {id:'p05',cat:'pattern',diff:'hard',candle:'bullFlag',
+   q:'Bull Flag visible. Price is now at the breakout point. Where does your STOP go if you enter the breakout?',
+   choices:['At the bottom of the flagpole (all the way down)','Random 50 points below entry','Below the LOWEST point of the flag (not the pole)','No stop needed — bull flags always work'],correct:2,
+   explain:'The flag itself is your risk boundary. If price breaks BACK INTO the flag after a breakout, the setup is invalid. Stop goes just below the flag low.',
+   rule:'🛡️ Rule: Bull flag stop = below flag lows. Not below the pole. The flag is the risk level — respect it.',
+   skills:{entryQuality:2,riskManagement:1}},
+
+  // ── MARKET STRUCTURE ────────────────────────────────────
+  {id:'s01',cat:'structure',diff:'easy',
+   q:'Price is making Higher Highs (HH) and Higher Lows (HL). What is the trend?',
+   choices:['Downtrend','Sideways consolidation','Uptrend','Trend reversal'],correct:2,
+   explain:'HH + HL = classic uptrend. Each pullback holds HIGHER than the last, confirming bulls are in control. The structure is intact.',
+   rule:'📈 Rule: HH + HL = Uptrend. As long as each pullback makes a HIGHER low, the trend is bullish and alive.',
+   skills:{marketStructure:1}},
+
+  {id:'s02',cat:'structure',diff:'easy',
+   q:'What does BOS stand for in market structure analysis?',
+   choices:['Break of Support — price falls through support','Break of Structure — trend structure has shifted','Balance of Sellers — more sellers than buyers','Base of Setup — price finding a base'],correct:1,
+   explain:'BOS = Break of Structure. When price breaks a prior swing high (in uptrend) or swing low (in downtrend), the structure has changed. The old trend may be ending.',
+   rule:'🔑 Rule: BOS = The old structure is broken. First sign of a trend change. Don\'t ignore it.',
+   skills:{marketStructure:1.5,traderLanguage:1}},
+
+  {id:'s03',cat:'structure',diff:'easy',
+   q:'Price is making Lower Highs (LH) and Lower Lows (LL). What is happening?',
+   choices:['Strong uptrend — buy everything','Consolidation range — wait','Downtrend — bears in control','Random price movement — ignore'],correct:2,
+   explain:'LH + LL = downtrend. Every rally is weaker and every drop makes a new low. Bears dominate this structure. Do NOT fight it with longs.',
+   rule:'📉 Rule: LH + LL = Downtrend. Each bounce fails at a lower high. Sellers are in complete control.',
+   skills:{marketStructure:1}},
+
+  {id:'s04',cat:'structure',diff:'medium',
+   q:'What is the difference between a pullback and a reversal?',
+   choices:['They are exactly the same thing','Pullback = temporary counter-trend move. Reversal = the trend fully changes direction with new structure','Pullbacks go further than reversals','Reversals only happen on daily charts'],correct:1,
+   explain:'A pullback is a temporary move against the trend that CONTINUES in the original direction. A reversal is when the trend ACTUALLY changes — new structure (LH, LL) forms.',
+   rule:'🔄 Rule: Pullback = PAUSE. Reversal = NEW STRUCTURE. Is the old trend structure still intact? Yes = pullback. No = reversal.',
+   skills:{marketStructure:1.5,traderLanguage:1}},
+
+  {id:'s05',cat:'structure',diff:'medium',
+   q:'Price breaks above a resistance level and pulls back to it. What do you expect to happen at that old resistance level?',
+   choices:['Price falls right through it — it\'s now weak','The level is completely random now','Price should bounce off it — old resistance becomes new support','You should short the retest'],correct:2,
+   explain:'When resistance is broken and retested, traders who missed the breakout now BUY the retest. This buying pressure turns old resistance into new support.',
+   rule:'🔁 Rule: Broken resistance = new support. Broken support = new resistance. This flip is one of the cleanest setups in trading.',
+   skills:{marketStructure:1.5,entryQuality:1}},
+
+  {id:'s06',cat:'structure',diff:'hard',
+   q:'Daily: Uptrend (HH/HL). 1H: Making LH/LL (pullback). 5M: Bullish engulfing at a key 1H support. What is the highest-probability play?',
+   choices:['Short aggressively — the 1H is bearish','Long on 5M engulfing — the daily uptrend gives the directional bias','Do nothing — too many conflicting signals','Short the 1H — it overrides the daily'],correct:1,
+   explain:'Daily uptrend = macro bullish bias. 1H pullback = creating the entry opportunity. 5M bullish engulfing at support = entry trigger. All three align. This is the play.',
+   rule:'🏔️ Rule: Daily gives direction. 1H creates the setup. 5M gives the entry. Trade WITH the biggest timeframe bias.',
+   skills:{marketStructure:2,entryQuality:1,patternRecognition:0.5}},
+
+  // ── TERMINOLOGY ─────────────────────────────────────────
+  {id:'t01',cat:'terminology',diff:'easy',
+   q:'💧 What is a "liquidity sweep" in trader language?',
+   choices:['A broker fee for large orders','Price runs through clustered stops above a high or below a low, triggers those orders, then reverses','When all retail traders buy at the same time','A high-volume opening candle on the NYSE'],correct:1,
+   explain:'A liquidity sweep is when price pushes into an area packed with stop-loss orders, triggers them all (grabbing liquidity), then snaps back in the opposite direction.',
+   rule:'💧 Rule: Sweep = Hunt the stops → Reverse. When price spikes through a key level and snaps back hard, that\'s a sweep. The REVERSAL after is often the real trade.',
+   skills:{traderLanguage:1.5,marketStructure:0.5}},
+
+  {id:'t02',cat:'terminology',diff:'easy',
+   q:'📜 You are bullish on NQ. Which options trade reflects your view?',
+   choices:['Buy a Put option','Sell a Call option','Buy a Call option','Buy a Put and a Call together'],correct:2,
+   explain:'Bullish = expecting price to go UP. Buying a CALL gives you the right to buy at the strike price. Calls profit when the underlying rises above your strike.',
+   rule:'📞 Rule: Bullish = Buy CALLS. Bearish = Buy PUTS. Calls go up when price goes up. Puts go up when price goes down.',
+   skills:{traderLanguage:1.5}},
+
+  {id:'t03',cat:'terminology',diff:'easy',
+   q:'⏳ What is THETA in options trading?',
+   choices:['How fast the option gains value when price moves','Time decay — options lose value every day that passes','How sensitive the option is to volatility spikes','The breakeven price of the options contract'],correct:1,
+   explain:'Theta is time decay. Every day that passes, your option loses value even if price doesn\'t move. Theta works AGAINST buyers and FOR sellers.',
+   rule:'⏳ Rule: Buy options = Theta is your enemy. Every day you hold costs money. You need price to move FAST and in your direction.',
+   skills:{traderLanguage:2}},
+
+  {id:'t04',cat:'terminology',diff:'medium',
+   q:'📐 An option has a Delta of 0.70. NQ moves up 100 points. How much does the option value change?',
+   choices:['$70 gain per contract','$100 gain per contract','$30 gain per contract','$7 gain per contract'],correct:0,
+   explain:'Delta tells you how much the option moves for every $1 move in the underlying. Delta 0.70 means the option moves $0.70 per $1 of underlying movement.',
+   rule:'📐 Rule: Delta × price move = option value change. Delta 1.0 = deep ITM moves dollar for dollar. Delta 0.50 = ATM. Delta 0.10 = far OTM.',
+   skills:{traderLanguage:2}},
+
+  {id:'t05',cat:'terminology',diff:'medium',
+   q:'🔥 What does it mean when a market is "in chop"?',
+   choices:['Price is moving fast and directionally','Price is in a clear uptrend','No clear trend — price moves sideways randomly, both sides lose','Price is about to break out strongly'],correct:2,
+   explain:'Chop = choppy, sideways, directionless market. No clear trend = no edge. Trading in chop is the fastest way to get stopped out in both directions repeatedly.',
+   rule:'🚫 Rule: Chop = STAY OUT. Wait for structure and clear direction before trading. Patience in chop saves your account.',
+   skills:{traderLanguage:1,marketStructure:1}},
+
+  {id:'t06',cat:'terminology',diff:'hard',
+   q:'MNQ: Price sweeps yesterday\'s high by 8 points, wicks hard above, closes back below with a strong bearish candle. What is the correct read?',
+   choices:['Bullish breakout — add to longs above yesterday\'s high','Classic liquidity sweep — bears likely took control, watch for short entries','Indecision — no trade signal yet','Support has formed right at yesterday\'s high'],correct:1,
+   explain:'Price swept all the buy stops sitting above yesterday\'s high (retail breakout traders get trapped), then reversed hard. Institutional sellers were waiting at that level. This is a bearish signal.',
+   rule:'🎯 Rule: Sweep of prior day high + rejection close = TRAP for breakout buyers. You now look the OTHER way — short setup.',
+   skills:{traderLanguage:2,marketStructure:1.5,entryQuality:1}},
+
+  // ── ENTRY / EXIT ─────────────────────────────────────────
+  {id:'e01',cat:'entry',diff:'easy',
+   q:'🎯 Price breaks above resistance. What do disciplined traders typically wait for before entering?',
+   choices:['Enter immediately on the candle that breaks through','Wait for price to retest the broken resistance (now support) and hold','Wait a full trading day before entering','Only enter if 3+ candles close above'],correct:1,
+   explain:'The breakout-retest is one of the cleanest entries. Price breaks, pulls back to test the old resistance (now support), holds — that\'s your entry with tight risk.',
+   rule:'🔁 Rule: Break + Retest = Clean entry. Better R/R than entering on the break itself. Let price come to you.',
+   skills:{entryQuality:1.5,marketStructure:0.5}},
+
+  {id:'e02',cat:'entry',diff:'medium',
+   q:'🛡️ Where should a stop loss go on a long trade?',
+   choices:['A random 10 points below your entry','Just below the structure level that would INVALIDATE the trade idea','Wherever gives you the most room','No stop needed if you\'re confident in the setup'],correct:1,
+   explain:'Your stop goes at the point where your REASON to be in the trade is broken. If price goes there, the thesis is wrong and you should be out immediately.',
+   rule:'🛡️ Rule: Stop = trade invalidation point. If price reaches your stop, your analysis was wrong. Get out. Protect the account.',
+   skills:{entryQuality:1.5,riskManagement:1}},
+
+  {id:'e03',cat:'entry',diff:'medium',
+   q:'⚖️ Your trade setup gives a 1:1 risk-reward (risk $100 to make $100). Is this a good trade to take consistently?',
+   choices:['Yes — any profit is worth taking','No — aim for at least 2:1 to be profitable long-term, even with a 50% win rate','Only if your win rate is above 90%','Yes for scalp trades only'],correct:1,
+   explain:'At 1:1 you need a 50%+ win rate just to break even — before commissions and slippage. Aim for minimum 2:1 so you can be right less than 50% of the time and still profit.',
+   rule:'⚖️ Rule: Minimum 2:1 R/R. Risk $1 to make $2. This keeps you profitable even on bad streaks.',
+   skills:{riskManagement:1.5,entryQuality:1}},
+
+  {id:'e04',cat:'entry',diff:'hard',
+   q:'🧮 MNQ trade: Entry 18,400. Stop 18,350 (50 pts). Target 18,500 (100 pts). Account $10,000, max 2% risk. MNQ = $2/point. How many contracts?',
+   choices:['1 contract','2 contracts','5 contracts','10 contracts'],correct:1,
+   explain:'Max risk = $10,000 × 2% = $200. Each contract: 50 points × $2/point = $100 risk. $200 ÷ $100 = 2 contracts maximum.',
+   rule:'🧮 Rule: Max risk ÷ (stop points × $/point) = contracts. NEVER skip this math. It protects your account from one big loss.',
+   skills:{riskManagement:2,entryQuality:0.5}},
+
+  // ── RISK & PSYCHOLOGY ───────────────────────────────────
+  {id:'r01',cat:'risk',diff:'easy',
+   q:'😤 What is "revenge trading"?',
+   choices:['A strategy to recover losses by doubling down after every loss','A conservative approach of smaller size after a loss','Taking a planned break after 3 consecutive losses','Carefully reviewing your losses and planning the next trade'],correct:0,
+   explain:'Revenge trading = taking emotional, oversized trades to "win back" losses. You\'re no longer trading your plan — you\'re trading your ego. It\'s one of the fastest ways to blow up an account.',
+   rule:'🚫 Rule: A loss is DATA, not a debt to repay. Trade same size, same rules. Revenge = blown account. Always.',
+   skills:{riskManagement:1.5,psychology:1}},
+
+  {id:'r02',cat:'risk',diff:'easy',
+   q:'📴 You\'ve hit your daily loss limit. What does a disciplined trader do?',
+   choices:['Take one more trade to try to recover','Stop trading for the rest of the day — zero exceptions','Double position size on the next trade to recover faster','Switch to a different instrument to "reset"'],correct:1,
+   explain:'Daily loss limits exist to protect you FROM YOURSELF. Once hit — you stop. No exceptions. Bad days compound into account-destroying weeks when you chase losses.',
+   rule:'📴 Rule: Hit your daily limit = DONE. Close the platform. Come back tomorrow fresh. No exceptions. Ever.',
+   skills:{riskManagement:2,psychology:1}},
+
+  {id:'r03',cat:'risk',diff:'medium',
+   q:'💪 Why do professional traders risk only 1-2% of their account per trade?',
+   choices:['To limit their profit potential intentionally','To survive losing streaks and stay in the game long enough to become profitable','To follow strict broker regulations','To avoid paying taxes on larger gains'],correct:1,
+   explain:'If you risk 2% per trade, you can lose 10 trades in a row and still have 82% of your account left. Risk management buys you enough time to get good at this game.',
+   rule:'💪 Rule: Small risk = survival = learning = eventual profits. 10 losses at 2% = you still have 80%+. 10 losses at 20% = wiped.',
+   skills:{riskManagement:2}},
+
+  {id:'r04',cat:'risk',diff:'medium',
+   q:'🧠 What is FOMO in trading?',
+   choices:['Fear of Making Offers — hesitating to place trades','Fear of Missing Out — entering trades in panic because you think you\'ll miss the move','A type of candlestick reversal pattern','A futures margin requirement acronym'],correct:1,
+   explain:'FOMO makes you chase trades AFTER the move already happened. You get terrible entry, terrible risk/reward, and usually get stopped out right as the move reverses.',
+   rule:'🧘 Rule: Missed moves are NOT losses. A new setup WILL come. Chasing FOMO entries guarantees bad trades.',
+   skills:{psychology:1.5,traderLanguage:0.5}},
+
+  {id:'r05',cat:'psychology',diff:'medium',
+   q:'😤 You missed a 60-point MNQ move. Price is now extended far from any support. You desperately want in. What is the disciplined response?',
+   choices:['Jump in immediately — don\'t miss more of the move','Enter half size and add when it comes back','Wait for price to pull back and form a valid setup before considering an entry','Set a market order and hope for a good fill'],correct:2,
+   explain:'Chasing an extended move is one of the worst trades you can take. Terrible R/R, buying at the top. Wait for the retracement and a proper entry with real risk management.',
+   rule:'⏳ Rule: Let price come to YOU. Good traders wait for setups — not impulses. The market always gives you another chance.',
+   skills:{psychology:2,entryQuality:1}},
+
+  {id:'r06',cat:'psychology',diff:'hard',
+   q:'🏆 You\'ve won 4 trades in a row. You feel unbeatable. A setup appears that\'s about 60% confidence. What\'s the risk of taking it?',
+   choices:['No risk — confidence improves trading performance','Overconfidence leads to taking low-quality setups and breaking rules — right before a big loss','You should increase position size when confident','This is statistically the best time to trade large'],correct:1,
+   explain:'Win streaks create overconfidence. Traders start bending rules, taking B/C+ setups, and sizing up. This is EXACTLY when the big account-damaging loss happens.',
+   rule:'🧊 Rule: Treat win streaks and lose streaks the SAME. Same size. Same rules. Same discipline. Emotion is your enemy both ways.',
+   skills:{riskManagement:1.5,psychology:2}},
+
+  {id:'r07',cat:'psychology',diff:'hard',
+   q:'📊 You\'re down 2 losses today. A setup appears — about 60% confidence. Is this a trade you should take?',
+   choices:['Yes — need to recover the losses','Yes — 60% is good enough any day','No — after 2 losses, only take A+ setups (80%+ confidence) or stop for the day','Yes but with double size to recover faster'],correct:2,
+   explain:'After losses your psychology is compromised whether you feel it or not. A 60% setup on a normal day may be effectively 40% when you\'re mentally off. Raise your bar after losses.',
+   rule:'🏆 Rule: After losses = raise the bar, not lower it. Only A+ setups qualify. Your mental state degrades your judgment. Compensate by being MORE selective.',
+   skills:{psychology:2,riskManagement:1}},
+
+  // ── OPTIONS ─────────────────────────────────────────────
+  {id:'o01',cat:'terminology',diff:'medium',
+   q:'📜 What does ITM mean for an options contract?',
+   choices:['Into The Market — the trade is currently active','In The Money — the option has intrinsic value right now','Immediate Trade Match — filled instantly at market','Intraday Timing Method — used for day trades'],correct:1,
+   explain:'In The Money (ITM) = the option currently has real intrinsic value. For a call, the strike is BELOW current price. For a put, the strike is ABOVE current price.',
+   rule:'💰 Rule: ITM = has intrinsic value. OTM = only time value (expires worthless if no move). ATM = strike near current price.',
+   skills:{traderLanguage:1.5}},
+
+  {id:'o02',cat:'terminology',diff:'hard',
+   q:'😱 You buy an NQ call expiring TOMORROW. NQ moves 100 points in your favor. But your option barely gained value. Why?',
+   choices:['Your broker made a pricing error','Theta (time decay) destroyed most of the option\'s value since it expires tomorrow','Delta was too low for a 100-point move','The option was already deep ITM so it can\'t move much'],correct:1,
+   explain:'0-DTE (0 days to expiry) options have EXTREME Theta. Even with a big favorable move, time decay destroys most of the gain. The clock runs very fast against you.',
+   rule:'⚠️ Rule: Near-expiry options = brutal Theta. You need fast, LARGE moves to overcome time decay. Or use longer-dated options.',
+   skills:{traderLanguage:2,riskManagement:1}},
+
+  // ── MULTI-TIMEFRAME ─────────────────────────────────────
+  {id:'m01',cat:'mtf',diff:'easy',
+   q:'⏱️ Which timeframe gives you the BIAS (direction) and which gives you the ENTRY?',
+   choices:['1-minute gives bias, Weekly gives entry','They both give equal and separate signals','Higher timeframe gives direction, Lower timeframe gives precise entry','Entry and bias always come from the same timeframe'],correct:2,
+   explain:'Top-down analysis: Start HIGH (Daily, 4H) to determine macro direction. Drop to LOW (15M, 5M) for precise entry timing. Never trade a low TF without the big picture.',
+   rule:'🔭 Rule: Daily/4H = WHERE are we going? 5M/15M = WHEN to pull the trigger. Top-down always.',
+   skills:{marketStructure:1.5,traderLanguage:0.5}},
+
+  {id:'m02',cat:'mtf',diff:'hard',
+   q:'🏔️ Daily: Strong downtrend. 1H: Bouncing up toward 1H resistance. 5M: Bullish engulfing. What is the highest-probability play?',
+   choices:['Long the 5M engulfing — it\'s a clean setup','Short the 1H resistance retest — the daily downtrend gives the sell bias','Skip entirely — conflicting signals cancel out','Wait for the daily to turn bullish first before doing anything'],correct:1,
+   explain:'Daily downtrend = sell bias. The 1H bounce is a PULLBACK to resistance. When it reaches resistance, that\'s the short entry aligned with the daily trend. The 5M engulfing is a trap.',
+   rule:'📉 Rule: Trade WITH the daily trend. Bounces into resistance in a downtrend = SHORT setups, NOT long setups.',
+   skills:{marketStructure:2,entryQuality:1}},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════════
+const G={
+  mode:null,instrument:null,score:0,correct:0,total:0,streak:0,round:0,
+  diff:'easy',
+  skills:{patternRecognition:5,marketStructure:5,riskManagement:5,traderLanguage:5,entryQuality:5,psychology:5},
+  weakAreas:new Set(),strongAreas:new Set(),
+  queue:[],current:null,answered:false
+};
+
+const SKILL_META={
+  patternRecognition:{label:'Pattern Recognition',color:'#9b59b6'},
+  marketStructure:{label:'Market Structure',color:'#1abc9c'},
+  riskManagement:{label:'Risk Management',color:'#e74c3c'},
+  traderLanguage:{label:'Trader Language',color:'#3498db'},
+  entryQuality:{label:'Entry Quality',color:'#2ecc71'},
+  psychology:{label:'Psychology',color:'#f39c12'},
+};
+
+// ── SELECT ────────────────────────────────────────────────
+function selectMode(m){
+  G.mode=m;
+  document.querySelectorAll('.mode-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelector(`[data-m="${m}"]`).classList.add('selected');
+  checkReady();
+}
+function selectInstr(i){
+  G.instrument=i;
+  document.querySelectorAll('.instr-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelector(`[data-i="${i}"]`).classList.add('selected');
+  checkReady();
+}
+function checkReady(){
+  document.getElementById('startBtn').disabled=!(G.mode&&G.instrument);
+}
+
+// ── BUILD QUEUE ───────────────────────────────────────────
+function buildQueue(){
+  const catMap={
+    full:null,
+    candlestick:['candlestick','pattern'],
+    structure:['structure','entry','mtf'],
+    risk:['risk','psychology','terminology'],
+  };
+  const allowed=catMap[G.mode];
+  let pool=allowed?QB.filter(q=>allowed.includes(q.cat)):[...QB];
+  // shuffle
+  for(let i=pool.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  G.queue=pool;
+}
+
+// ── START ─────────────────────────────────────────────────
+function startGame(){
+  buildQueue();
+  document.getElementById('modeScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='block';
+  document.getElementById('scorebar').style.display='flex';
+  nextQuestion();
+}
+
+// ── NEXT QUESTION ─────────────────────────────────────────
+function nextQuestion(){
+  document.getElementById('feedbackPanel').style.display='none';
+  document.getElementById('perfPanel').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  if(G.queue.length===0) buildQueue();
+
+  let q;
+  const diffPool=G.queue.filter(qq=>qq.diff===G.diff);
+  const pool=diffPool.length>0?diffPool:G.queue;
+  q=pool[Math.floor(Math.random()*pool.length)];
+  G.queue.splice(G.queue.indexOf(q),1);
+
+  G.current=q;G.answered=false;G.round++;
+  renderQuestion(q);
+  updateScorebar();
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function renderQuestion(q){
+  const catNames={
+    candlestick:'🕯️ Candlestick',structure:'📊 Market Structure',
+    terminology:'📖 Terminology',risk:'🛡️ Risk Management',
+    psychology:'🧠 Psychology',entry:'🎯 Entry Logic',
+    pattern:'📈 Chart Pattern',mtf:'⏱️ Multi-Timeframe',
+  };
+  const catCls={
+    candlestick:'cat-candlestick',structure:'cat-structure',
+    terminology:'cat-terminology',risk:'cat-risk',
+    psychology:'cat-psychology',entry:'cat-entry',
+    pattern:'cat-pattern',mtf:'cat-mtf',
+  };
+  const pill=document.getElementById('catPill');
+  pill.textContent=catNames[q.cat]||q.cat;
+  pill.className='cat-pill '+(catCls[q.cat]||'cat-terminology');
+  const dp=document.getElementById('diffPill');
+  dp.textContent=G.diff.toUpperCase();
+  dp.className='diff-pill diff-'+G.diff;
+
+  document.getElementById('qText').textContent=q.q;
+  const ctx2=document.getElementById('qContext');
+  ctx2.style.display='none';
+
+  // chart
+  const stage=document.getElementById('candleStage');
+  if(q.candle&&CP[q.candle]){
+    stage.style.display='block';
+    setTimeout(()=>{
+      const canvas=document.getElementById('candleCanvas');
+      canvas.width=stage.clientWidth-28;
+      drawChart('candleCanvas',q.candle);
+    },60);
+  } else {
+    stage.style.display='none';
+  }
+
+  // shuffle choices
+  const choicesData=q.choices.map((text,i)=>({text,orig:i}));
+  for(let i=choicesData.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [choicesData[i],choicesData[j]]=[choicesData[j],choicesData[i]];
+  }
+  const letters=['A','B','C','D'];
+  const grid=document.getElementById('choicesGrid');
+  grid.innerHTML='';
+  choicesData.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-letter">${letters[i]}</span><span>${ch.text}</span>`;
+    btn.onclick=()=>handleChoice(ch.orig,btn,choicesData);
+    grid.appendChild(btn);
+  });
+
+  const card=document.getElementById('challengeCard');
+  card.style.animation='none';
+  requestAnimationFrame(()=>{card.style.animation='cardIn 0.38s cubic-bezier(0.34,1.56,0.64,1)';});
+}
+
+// ── HANDLE CHOICE ─────────────────────────────────────────
+function handleChoice(origIdx,clickedBtn,choicesData){
+  if(G.answered)return;
+  G.answered=true;G.total++;
+  const isCorrect=origIdx===G.current.correct;
+
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.choice-btn').forEach((b,i)=>{
+    if(choicesData[i].orig===G.current.correct) b.classList.add('correct');
+    else if(b===clickedBtn&&!isCorrect) b.classList.add('wrong');
+  });
+
+  if(isCorrect){
+    G.correct++;
+    const pts=G.diff==='hard'?30:G.diff==='medium'?20:10;
+    G.score+=pts;
+    G.streak=Math.max(G.streak+1,1);
+    spawnConfetti();
+    showXP(clickedBtn,'+'+pts+'⭐');
+  } else {
+    G.streak=Math.min(G.streak-1,-1);
+  }
+
+  if(G.current.skills){
+    for(const[k,v] of Object.entries(G.current.skills)){
+      if(G.skills[k]!==undefined)
+        G.skills[k]=Math.min(10,Math.max(1,G.skills[k]+(isCorrect?v:-v*0.4)));
+    }
+  }
+
+  // update diff
+  if(G.streak>=4)G.diff='hard';
+  else if(G.streak>=2)G.diff='medium';
+  else if(G.streak<=-1)G.diff='easy';
+
+  // weak/strong
+  for(const[k] of Object.entries(SKILL_META)){
+    if(G.skills[k]<4)G.weakAreas.add(SKILL_META[k].label);
+    else if(G.skills[k]>=7){G.strongAreas.add(SKILL_META[k].label);G.weakAreas.delete(SKILL_META[k].label);}
+  }
+
+  showFeedback(isCorrect);
+  updateScorebar();
+  if(G.round>0&&G.round%5===0) showPerfPanel();
+  document.getElementById('nextBtn').style.display='block';
+}
+
+// ── FEEDBACK ──────────────────────────────────────────────
+const CORRECT_V=['🔥 That\'s trader thinking!','⚡ Correct! Keep rolling.','🎯 Locked in. Nice read.','💪 Clean answer. Difficulty up.','✅ Sharp. That\'s the way.','🚀 Right! Level rising.'];
+const WRONG_V=['📚 Not quite — study this rule.','⚠️ Wrong. Here\'s the key:','🔄 Incorrect — let\'s fix that.','❌ Missed it. Lock in the rule.','💡 Nope — but this is important.'];
+const CORRECT_E=['🎉','⭐','🔥','💎','🎯','🏆'];
+const WRONG_E=['❌','😤','🤔','📖','💡','🧠'];
+
+function showFeedback(ok){
+  const panel=document.getElementById('feedbackPanel');
+  panel.className='feedback-panel '+(ok?'correct':'wrong');
+  document.getElementById('fbEmoji').textContent=ok?CORRECT_E[Math.floor(Math.random()*CORRECT_E.length)]:WRONG_E[Math.floor(Math.random()*WRONG_E.length)];
+  document.getElementById('fbVerdict').textContent=ok?CORRECT_V[Math.floor(Math.random()*CORRECT_V.length)]:WRONG_V[Math.floor(Math.random()*WRONG_V.length)];
+  document.getElementById('fbExplain').textContent=G.current.explain;
+  const ruleEl=document.getElementById('fbRule');
+  if(G.current.rule){ruleEl.textContent=G.current.rule;ruleEl.style.display='block';}
+  else ruleEl.style.display='none';
+  panel.style.display='block';
+  panel.style.animation='none';
+  requestAnimationFrame(()=>{panel.style.animation='feedIn 0.32s cubic-bezier(0.34,1.56,0.64,1)';});
+}
+
+// ── PERF PANEL ────────────────────────────────────────────
+function showPerfPanel(){
+  const total=Object.values(G.skills).reduce((a,b)=>a+b,0);
+  const r=Math.round((total/(Object.keys(G.skills).length*10))*100);
+  document.getElementById('perfReadiness').textContent=r+'% Ready';
+  let barsHTML='';
+  for(const[k,meta] of Object.entries(SKILL_META)){
+    const pct=(G.skills[k]/10)*100;
+    barsHTML+=`<div class="skill-row">
+      <span class="skill-name">${meta.label}</span>
+      <div class="skill-track"><div class="skill-fill" style="width:${pct}%;background:${meta.color}"></div></div>
+      <span class="skill-val" style="color:${meta.color}">${G.skills[k].toFixed(1)}</span>
+    </div>`;
+  }
+  document.getElementById('skillBars').innerHTML=barsHTML;
+  let ws='';
+  G.weakAreas.forEach(w=>{ws+=`<span class="ws-chip ws-weak">⚠️ ${w}</span>`;});
+  G.strongAreas.forEach(s=>{ws+=`<span class="ws-chip ws-strong">✓ ${s}</span>`;});
+  document.getElementById('wsRow').innerHTML=ws;
+  const pp=document.getElementById('perfPanel');
+  pp.style.display='block';
+  pp.style.animation='none';
+  requestAnimationFrame(()=>{pp.style.animation='feedIn 0.4s ease';});
+}
+
+// ── SCOREBAR ──────────────────────────────────────────────
+function updateScorebar(){
+  document.getElementById('scoreDisplay').textContent=G.score;
+  document.getElementById('roundDisplay').textContent=G.round;
+  const acc=G.total>0?Math.round((G.correct/G.total)*100)+'%':'—';
+  document.getElementById('accDisplay').textContent=acc;
+  document.getElementById('streakDisplay').textContent=G.streak>0?'+'+G.streak:G.streak;
+  document.getElementById('streakIcon').textContent=G.streak>=4?'🔥':G.streak>=2?'⚡':G.streak<=-2?'😤':'⚡';
+  document.getElementById('progFill').style.width=Math.min(((G.round%10)/10)*100,100)+'%';
+}
+
+// ── CONFETTI ──────────────────────────────────────────────
+function spawnConfetti(){
+  const p=['🌟','⭐','✨','💫','🎉','🎊','🏆','💰','🔥','🎯'];
+  for(let i=0;i<10;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.textContent=p[Math.floor(Math.random()*p.length)];
+    el.style.left=Math.random()*95+'vw';
+    el.style.animationDuration=(0.7+Math.random()*0.9)+'s';
+    el.style.animationDelay=(Math.random()*0.25)+'s';
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// ── XP POPUP ──────────────────────────────────────────────
+function showXP(btn,text){
+  const rect=btn.getBoundingClientRect();
+  const el=document.createElement('div');
+  el.className='xp-popup';el.textContent=text;
+  el.style.left=(rect.left+rect.width/2-40)+'px';
+  el.style.top=(rect.top+window.scrollY-10)+'px';
+  document.body.appendChild(el);
+  el.addEventListener('animationend',()=>el.remove());
+}
+
+// ── RESIZE ────────────────────────────────────────────────
+window.addEventListener('resize',()=>{
+  if(G.current&&G.current.candle&&CP[G.current.candle]){
+    const canvas=document.getElementById('candleCanvas');
+    const stage=document.getElementById('candleStage');
+    if(canvas&&stage&&stage.style.display!=='none'){
+      canvas.width=stage.clientWidth-28;
+      drawChart('candleCanvas',G.current.candle);
+    }
+  }
+});
+</script>
+</body>
+</html>
